@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+export function buildMapPickerPy(): string {
+  return `#!/usr/bin/env python3
 """Mint-Weather — Linux Mint Cinnamon için haritadan konum seçici (GTK3 + WebKit2/Leaflet).
 
 Kullanım:
@@ -280,10 +281,10 @@ def run_fallback_dialog(lat, lon, detail, lang):
     vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     note = Gtk.Label(
         label=(
-            "Etkileşimli harita için 'gir1.2-webkit2-4.1' paketini kurabilirsiniz.\n"
+            "Etkileşimli harita için 'gir1.2-webkit2-4.1' paketini kurabilirsiniz.\\n"
             "Şimdilik sokak, mahalle veya şehir arayabilirsiniz:"
             if is_tr
-            else "Install 'gir1.2-webkit2-4.1' for the interactive map.\nSearch street, neighborhood or city:"
+            else "Install 'gir1.2-webkit2-4.1' for the interactive map.\\nSearch street, neighborhood or city:"
         )
     )
     note.set_line_wrap(True)
@@ -347,3 +348,5 @@ if __name__ == "__main__":
         run_webkit_picker(_lat, _lon, _detail, _lang)
     else:
         run_fallback_dialog(_lat, _lon, _detail, _lang)
+`;
+}

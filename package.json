@@ -1,11 +1,38 @@
 {
-  "name": "mint-weather",
+  "name": "react-example",
   "private": true,
-  "version": "3.0.0",
-  "description": "Mint-Weather@RedMoon37 Linux Mint Cinnamon Applet",
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "node -e \"const h=require('node:http'),f=require('node:fs'),p=Number(process.env.PORT)||3000,allow=new Set(['/metadata.json','/applet.js','/settings-schema.json','/stylesheet.css','/README.md','/install.sh','/map-picker.py']),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));h.createServer((q,r)=>{const u=(q.url||'/').split('?')[0];if(allow.has(u)&&f.existsSync('.'+u)){r.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});return f.createReadStream('.'+u).pipe(r);}const m=JSON.parse(f.readFileSync('metadata.json','utf8'));const links=Array.from(allow).map(k=>'<li><a href=\\''+k+'\\'>'+k.slice(1)+'</a></li>').join('');r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end('<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>'+esc(m.name)+'</title><style>body{margin:0;background:#131619;color:#e6e9ec;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}main{max-width:600px;width:100%;background:#1a1f25;border:1px solid #2b323b;border-radius:14px;padding:28px}h1{margin:0 0 6px;font-size:24px;color:#fff}p{color:#9aa4b0;line-height:1.55;font-size:14px}code{background:#111518;color:#78c94b;padding:2px 6px;border-radius:5px;font-size:12px}ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;list-style:none;padding:0;margin:18px 0 0}a{display:block;padding:9px 12px;border-radius:8px;background:#13171b;border:1px solid #2b323b;color:#d6dce2;text-decoration:none;font-size:13px}a:hover{border-color:#78c94b;color:#fff}.meta{font-size:12px;color:#7f8995;margin-bottom:14px}</style></head><body><main><h1>'+esc(m.name)+'</h1><div class=meta>UUID: <code>'+esc(m.uuid)+'</code> · v'+esc(m.version)+'</div><p>Bu depo saf bir Linux Mint Cinnamon applet projesidir (React/Vite içermez). Aşağıdaki dosyaları inceleyebilirsiniz.</p><ul>'+links+'</ul></main></body></html>');}).listen(p,'0.0.0.0',()=>console.log('Mint-Weather listening on http://0.0.0.0:'+p));\"",
-    "build": "node -e \"new (require('node:vm').Script)(require('node:fs').readFileSync('applet.js','utf8')); console.log('Mint-Weather applet.js OK')\"",
-    "lint": "node -e \"new (require('node:vm').Script)(require('node:fs').readFileSync('applet.js','utf8')); JSON.parse(require('node:fs').readFileSync('metadata.json','utf8')); JSON.parse(require('node:fs').readFileSync('settings-schema.json','utf8')); console.log('Lint OK')\""
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/leaflet": "^1.9.23",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "jszip": "^3.10.2",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
   }
 }
