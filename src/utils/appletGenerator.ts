@@ -8,9 +8,8 @@ import { getBundledHorizonFiles } from './horizons';
 function sanitizeUuid(uuid: string): string {
   const cleaned = uuid
     .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9@._-]/g, '-');
-  return cleaned || 'mintweather@redmoon37';
+    .replace(/[^A-Za-z0-9@._-]/g, '-');
+  return cleaned || 'Mint-Weather';
 }
 
 function escapeJsString(str: string): string {
@@ -21,7 +20,7 @@ function buildMetadataJson(config: AppletConfig): string {
   const uuid = sanitizeUuid(config.uuid);
   const metadata = {
     uuid,
-    name: config.name.trim() || 'MintWeather',
+    name: config.name.trim() || 'Mint-Weather',
     description:
       config.description.trim() ||
       'Frosted glass tasarımlı, gerçek fotoğraf Ay fazlı, camda yağmur/kar efektli, ufuk silüetli ve harita seçicili Cinnamon hava durumu applet’i.',
@@ -1240,7 +1239,7 @@ class MintWeatherApplet extends Applet.Applet {
         let msg = null;
         try { msg = Soup.Message.new('GET', url); } catch (e) { return cb(e, null); }
         if (!msg) return cb(new Error('bad url'), null);
-        try { if (msg.request_headers) msg.request_headers.append('User-Agent', 'MintWeather/' + (this.metadata.version || '3.2') + ' (redmoon37)'); } catch (_e) {}
+        try { if (msg.request_headers) msg.request_headers.append('User-Agent', 'Mint-Weather/' + (this.metadata.version || '3.2') + ' (redmoon37)'); } catch (_e) {}
         if (isSoup3Session(this._httpSession)) {
             this._httpSession.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null, (s, res) => {
                 try {
@@ -2058,7 +2057,7 @@ function main(metadata, orientation, panelHeight, instanceId) {
 function buildPoFile(lang: string, entries: Record<string, string>): string {
   const header = `msgid ""
 msgstr ""
-"Project-Id-Version: MintWeather 3.2\\n"
+"Project-Id-Version: Mint-Weather 3.2\\n"
 "Language: ${lang}\\n"
 "MIME-Version: 1.0\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"
@@ -2114,7 +2113,7 @@ fi
 echo "✓ Kurulum tamamlandı!"
 echo "  1) Cinnamon'u yenilemek için: Alt+F2 → r → Enter"
 echo "  2) Etkileşimli harita için (yoksa): sudo apt install gir1.2-webkit2-4.1"
-echo "  3) Sorun olursa hata kaydı: grep -i mintweather ~/.xsession-errors | tail -n 30"
+echo "  3) Sorun olursa hata kaydı: grep -i $APPLET_UUID ~/.xsession-errors | tail -n 30"
 `;
 }
 
@@ -2210,7 +2209,7 @@ export function generateAppletFiles(config: AppletConfig): GeneratedFile[] {
   }));
 
   return [
-    { filename: 'metadata.json', language: 'json', description: 'MintWeather kimlik ve sürüm bilgileri', content: buildMetadataJson(config) },
+    { filename: 'metadata.json', language: 'json', description: 'Mint-Weather kimlik ve sürüm bilgileri', content: buildMetadataJson(config) },
     { filename: 'applet.js', language: 'javascript', description: 'Cinnamon 6.8+ tam özellikli applet kodu', content: buildAppletJs(config) },
     { filename: 'settings-schema.json', language: 'json', description: '4 sekmeli yerel Cinnamon ayar şeması', content: buildSettingsSchemaJson(config) },
     { filename: 'map-picker.py', language: 'python', description: 'GTK3 + WebKit2 etkileşimli harita seçici', content: buildMapPickerPy() },

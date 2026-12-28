@@ -1,6 +1,6 @@
 export function buildMapPickerPy(): string {
   return `#!/usr/bin/env python3
-"""MintWeather — Linux Mint Cinnamon için haritadan konum seçici (GTK3 + WebKit2/Leaflet).
+"""Mint-Weather — Linux Mint Cinnamon için haritadan konum seçici (GTK3 + WebKit2/Leaflet).
 
 Kullanım:
     python3 map-picker.py <lat> <lon> <detail_level> <lang>
@@ -245,7 +245,7 @@ def build_html(lat, lon, detail, lang):
 
 
 def run_webkit_picker(lat, lon, detail, lang):
-    win = Gtk.Window(title="MintWeather — Haritadan Konum Seç" if lang.startswith("tr") else "MintWeather — Pick Location")
+    win = Gtk.Window(title="Mint-Weather — Haritadan Konum Seç" if lang.startswith("tr") else "Mint-Weather — Pick Location")
     win.set_default_size(780, 560)
     win.set_position(Gtk.WindowPosition.CENTER)
 
@@ -273,7 +273,7 @@ def run_webkit_picker(lat, lon, detail, lang):
 
 def run_fallback_dialog(lat, lon, detail, lang):
     is_tr = lang.startswith("tr")
-    win = Gtk.Window(title="MintWeather — Konum Ara" if is_tr else "MintWeather — Search Location")
+    win = Gtk.Window(title="Mint-Weather — Konum Ara" if is_tr else "Mint-Weather — Search Location")
     win.set_default_size(440, 220)
     win.set_border_width(14)
     win.set_position(Gtk.WindowPosition.CENTER)
@@ -315,7 +315,7 @@ def run_fallback_dialog(lat, lon, detail, lang):
                 + "&accept-language=" + urllib.parse.quote(lang)
                 + "&q=" + urllib.parse.quote(q)
             )
-            req = urllib.request.Request(url, headers={"User-Agent": "MintWeather/3.0 (redmoon37)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mint-Weather/3.0 (redmoon37)"})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             if not data:

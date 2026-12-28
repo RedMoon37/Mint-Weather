@@ -39,7 +39,7 @@ function CommandBlock({ command }: { command: string }) {
 
 export function InstallGuide({ config, onDownloadZip }: InstallGuideProps) {
   const uuid =
-    config.uuid.trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '-') || 'mintweather@redmoon37';
+    config.uuid.trim().replace(/[^A-Za-z0-9@._-]/g, '-') || 'Mint-Weather';
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -133,7 +133,7 @@ chmod +x install.sh
             <strong className="text-white">Alt + F2</strong> →{' '}
             <code className="font-mono text-xs text-white">r</code> → Enter yapın. Hata kaydı için:
           </p>
-          <CommandBlock command="grep -i mintweather ~/.xsession-errors | tail -n 30" />
+          <CommandBlock command={`grep -i ${uuid} ~/.xsession-errors | tail -n 30`} />
         </div>
       </div>
     </section>

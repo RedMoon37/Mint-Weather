@@ -32,9 +32,15 @@ function loadSavedConfig(): AppletConfig {
       ? parsed.cinnamonVersions
       : DEFAULT_CONFIG.cinnamonVersions;
     const mergedVersions = Array.from(new Set([...savedVersions, '6.6', '6.8'])).sort();
+    const migratedName =
+      !parsed.name || parsed.name === 'MintWeather' ? DEFAULT_CONFIG.name : parsed.name;
+    const migratedUuid =
+      !parsed.uuid || parsed.uuid === 'mintweather@redmoon37' ? DEFAULT_CONFIG.uuid : parsed.uuid;
     return {
       ...DEFAULT_CONFIG,
       ...parsed,
+      name: migratedName,
+      uuid: migratedUuid,
       city: parsed.city?.latitude ? parsed.city : DEFAULT_CONFIG.city,
       favorites:
         Array.isArray(parsed.favorites) && parsed.favorites.length > 0
@@ -205,7 +211,7 @@ export default function App() {
           onClick={() => setView('preview')}
           className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
         >
-          {config.name || 'MintWeather'}
+          {config.name || 'Mint-Weather'}
         </button>
 
         <nav className="flex items-center gap-6 text-sm font-medium text-[#98a2ae]">

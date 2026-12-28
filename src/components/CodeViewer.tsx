@@ -51,7 +51,7 @@ export function CodeViewer({ config, onDownloadZip }: CodeViewerProps) {
       <div className="flex shrink-0 flex-col border-b border-[#2a3038] bg-[#181c21] lg:w-64 lg:border-b-0 lg:border-r">
         <div className="border-b border-[#2a3038] px-4 py-3">
           <p className="font-mono text-xs font-medium text-[#b8c1cb] truncate">
-            {config.uuid || 'mintweather@redmoon37'}/
+            {config.uuid || 'Mint-Weather'}/
           </p>
           <p className="mt-0.5 text-[11px] text-[#7f8995]">
             {files.length} dosya · Kuruluma hazır
