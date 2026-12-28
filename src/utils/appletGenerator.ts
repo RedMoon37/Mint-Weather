@@ -1098,8 +1098,28 @@ class MintWeatherApplet extends Applet.Applet {
             this._contentSection.addActor(this._scrollView);
         }
         this.menu.addMenuItem(this._contentSection);
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._updateMenuItem = new PopupMenu.PopupMenuItem("GitHub'dan Güncelle");
+        this._updateMenuItem.connect('activate', () => this._updateFromGitHub());
+        this.menu.addMenuItem(this._updateMenuItem);
         this._applyGlass();
         this._renderPopup();
+    }
+
+    _updateFromGitHub() {
+        try {
+            Main.notify('Mint-Weather', 'Güncellemeler kontrol ediliyor...');
+            const appletDir = GLib.get_home_dir() + '/.local/share/cinnamon/applets/' + UUID;
+            const cmd =
+                "sh -c 'cd \\"$1\\" && git pull && dbus-send --session --dest=org.Cinnamon --type=method_call /org/Cinnamon org.Cinnamon.ReloadXlet \\"string:$2\\" string:APPLET' _ " +
+                GLib.shell_quote(appletDir) +
+                ' ' +
+                GLib.shell_quote(UUID);
+            GLib.spawn_command_line_async(cmd);
+        } catch (e) {
+            global.logError('[' + UUID + '] github update: ' + e);
+            try { Main.notify('Mint-Weather', 'Güncelleme başlatılamadı: ' + e); } catch (_e) {}
+        }
     }
 
     _applyGlass() {
