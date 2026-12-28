@@ -1,6 +1,19 @@
 {
+  "uuid": "Mint-Weather@RedMoon37",
   "name": "Mint-Weather",
-  "description": "Linux Mint Cinnamon için özelleştirilebilir hava durumu applet tasarımcısı, canlı masaüstü önizleme aracı ve hazır kurulum paketi üreticisi.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "description": "Frosted glass tasarımlı, gerçek fotoğraf Ay fazlı, camda yağmur/kar efektli, 8 ufuk silüetli, çoklu ücretsiz sağlayıcılı ve harita seçicili Linux Mint Cinnamon hava durumu applet’i.",
+  "version": "3.0.0",
+  "author": "redmoon37",
+  "max-instances": 3,
+  "cinnamon-version": [
+    "5.4",
+    "5.6",
+    "5.8",
+    "6.0",
+    "6.2",
+    "6.4",
+    "6.6",
+    "6.8"
+  ],
+  "icon": "weather-few-clouds"
 }

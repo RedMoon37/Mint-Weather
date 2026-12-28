@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+        <path d="M0,176 Q180,150 380,170 L460,176 L0,176 Z" fill="#141d2e" opacity="0.6"/>
+        <path d="M980,178 Q1120,148 1280,166 L1440,158 L1440,220 L920,220 Z" fill="#0c1320" opacity="0.8"/>
+        <!-- Kayalık ve Deniz Feneri -->
+        <path d="M180,192 Q250,146 340,152 L420,178 L470,196 L150,196 Z" fill="#060a12"/>
+        <path d="M278,154 L284,96 L300,96 L306,154 Z" fill="#060a12"/>
+        <rect x="280" y="88" width="24" height="9" fill="#060a12"/>
+        <path d="M276,88 L292,72 L308,88 Z" fill="#060a12"/>
+        <circle cx="292" cy="92" r="4" fill="#ffe699" opacity="0.85"/>
+        <path d="M296,92 L620,52 L620,118 Z" fill="#ffe8a8" opacity="0.204"/>
+        <!-- Deniz ve dalga hatları -->
+        <path d="M0,188 Q120,182 240,188 T480,188 T720,188 T960,188 T1200,188 T1440,188 L1440,220 L0,220 Z" fill="#060a12"/>
+        <rect x="0" y="192" width="1440" height="28" fill="#060a12"/></svg>

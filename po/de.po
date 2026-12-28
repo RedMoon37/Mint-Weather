@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mint-Weather 3.2\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Loading..."
+msgstr "Wird geladen..."
+
+msgid "Thunderstorm Warning"
+msgstr "Gewitterwarnung"
+
+msgid "Frost Risk"
+msgstr "Frostgefahr"
+
+msgid "Strong Wind"
+msgstr "Starker Wind"

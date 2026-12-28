@@ -1,0 +1,195 @@
+/* Mint-Weather (Mint-Weather@RedMoon37) — Frosted Glass Stylesheet */
+.mintweather-panel-box {
+    spacing: 6px;
+    padding: 0 6px;
+}
+
+.mintweather-panel-label {
+    font-weight: 600;
+    color: inherit;
+    transition-duration: 180ms;
+}
+
+.mintweather-panel-condition {
+    opacity: 0.82;
+}
+
+.mintweather-popup {
+    width: 390px;
+    padding: 14px 15px;
+    spacing: 10px;
+    border-radius: 14px;
+    background-color: rgba(14, 18, 24, 0.70);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f2f5f8;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+.mintweather-header {
+    spacing: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mintweather-city {
+    font-weight: 700;
+}
+
+.mintweather-condition {
+    opacity: 0.85;
+}
+
+.mintweather-muted {
+    opacity: 0.72;
+}
+
+.mintweather-temp {
+    font-size: 2.15em;
+    font-weight: 700;
+    color: #78c94b;
+}
+
+.mintweather-fav-row {
+    spacing: 6px;
+}
+
+.mintweather-fav-btn {
+    padding: 4px 10px;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.069);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: inherit;
+}
+
+.mintweather-fav-btn:hover {
+    background-color: rgba(120, 201, 75, 0.22);
+    border-color: rgba(120, 201, 75, 0.55);
+}
+
+.mintweather-fav-btn-active {
+    background-color: rgba(120, 201, 75, 0.28);
+    border-color: #78c94b;
+    font-weight: 700;
+}
+
+.mintweather-alert {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fef3c7;
+    font-weight: 600;
+}
+
+.mintweather-grid {
+    spacing: 6px;
+}
+
+.mintweather-card {
+    spacing: 7px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.069);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mintweather-metric-tile {
+    spacing: 2px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.069);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mintweather-metric-value {
+    font-weight: 700;
+}
+
+.mintweather-section-title {
+    font-weight: 700;
+    opacity: 0.78;
+}
+
+.mintweather-moon-card {
+    spacing: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: rgba(10, 14, 24, 0.48);
+    border: 1px solid rgba(180, 200, 235, 0.18);
+}
+
+.mintweather-hourly-row {
+    spacing: 5px;
+}
+
+.mintweather-hourly-item {
+    spacing: 4px;
+    padding: 7px 4px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.069);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mintweather-hourly-rain {
+    color: #7dd3fc;
+}
+
+.mintweather-daily-row {
+    spacing: 8px;
+    padding: 5px 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mintweather-daily-row:last-child {
+    border-bottom: none;
+}
+
+.mintweather-bar-track {
+    width: 72px;
+    height: 6px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.mintweather-bar-fill {
+    height: 6px;
+    border-radius: 99px;
+    background-gradient-direction: horizontal;
+    background-gradient-start: #58b4e3;
+    background-gradient-end: #78c94b;
+}
+
+.mintweather-provider-row {
+    spacing: 8px;
+}
+
+.mintweather-footer {
+    spacing: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mintweather-action-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.069);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: inherit;
+    text-align: center;
+}
+
+.mintweather-action-btn:hover {
+    background-color: rgba(120, 201, 75, 0.24);
+    border-color: rgba(120, 201, 75, 0.6);
+}
+
+.mintweather-action-primary {
+    background-color: rgba(105, 181, 63, 0.85);
+    border-color: rgba(120, 201, 75, 0.95);
+    color: #ffffff;
+}
+
+.mintweather-action-primary:hover {
+    background-color: #5ca335;
+}

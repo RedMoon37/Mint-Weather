@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+        <!-- Masa Dağları (Mesa) -->
+        <path d="M180,172 L220,118 L360,118 L404,172 Z" fill="#141d2e" opacity="0.6"/>
+        <path d="M980,176 L1015,108 L1190,108 L1230,176 Z" fill="#141d2e" opacity="0.56"/>
+        <!-- Kumul Sırtları -->
+        <path d="M0,168 Q260,124 560,166 T1160,148 T1440,166 L1440,220 L0,220 Z" fill="#0c1320" opacity="0.82"/>
+        <path d="M0,184 Q310,146 650,182 T1320,162 T1440,178 L1440,220 L0,220 Z" fill="#060a12"/>
+        <!-- Kaktüs Silüeti -->
+        <g stroke="#060a12" stroke-width="5" stroke-linecap="round" fill="none">
+          <line x1="168" y1="186" x2="168" y2="146"/>
+          <path d="M168,166 L156,166 L156,154"/>
+          <path d="M168,160 L180,160 L180,149"/>
+        </g></svg>

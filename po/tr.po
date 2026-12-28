@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mint-Weather 3.2\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Open Live Radar"
+msgstr "Canlı Radarı Aç"
+
+msgid "Refresh Now"
+msgstr "Şimdi Yenile"
+
+msgid "Loading..."
+msgstr "Yükleniyor..."
+
+msgid "Thunderstorm Warning"
+msgstr "Fırtına Uyarısı"
+
+msgid "Frost Risk"
+msgstr "Don Riski"
+
+msgid "Strong Wind"
+msgstr "Kuvvetli Rüzgar"
+
+msgid "Unable to load weather data. Click Refresh Now."
+msgstr "Hava verisi alınamadı. Şimdi Yenile’ye tıklayın."

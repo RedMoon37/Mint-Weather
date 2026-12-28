@@ -1,8 +1,6 @@
-node_modules/
-build/
-dist/
-coverage/
-.DS_Store
+__pycache__/
+*.pyc
+*.mo
 *.log
-.env*
-!.env.example
+.DS_Store
+node_modules/

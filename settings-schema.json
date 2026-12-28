@@ -1,0 +1,461 @@
+{
+  "layout": {
+    "type": "layout",
+    "pages": [
+      "page-sources",
+      "page-appearance",
+      "page-content",
+      "page-desktop"
+    ],
+    "page-sources": {
+      "type": "page",
+      "title": "Konum & Kaynaklar",
+      "sections": [
+        "section-location",
+        "section-providers"
+      ]
+    },
+    "page-appearance": {
+      "type": "page",
+      "title": "Görünüm & Boyut",
+      "sections": [
+        "section-appearance",
+        "section-panel"
+      ]
+    },
+    "page-content": {
+      "type": "page",
+      "title": "İçerik & Birimler",
+      "sections": [
+        "section-units",
+        "section-metrics"
+      ]
+    },
+    "page-desktop": {
+      "type": "page",
+      "title": "Gökyüzü & Ufuk",
+      "sections": [
+        "section-celestial",
+        "section-weather-fx",
+        "section-horizon",
+        "section-system"
+      ]
+    },
+    "section-location": {
+      "type": "section",
+      "title": "Konum Seçimi ve Harita",
+      "keys": [
+        "open-map-picker",
+        "location-mode",
+        "location-detail-level",
+        "city-name",
+        "latitude",
+        "longitude",
+        "favorites-list"
+      ]
+    },
+    "section-providers": {
+      "type": "section",
+      "title": "Ücretsiz Sağlayıcılar (API Anahtarsız)",
+      "keys": [
+        "weather-provider",
+        "radar-provider",
+        "refresh-minutes"
+      ]
+    },
+    "section-appearance": {
+      "type": "section",
+      "title": "Frosted Glass & Açılır Menü Boyutu",
+      "keys": [
+        "language-mode",
+        "glass-style",
+        "darkness",
+        "popup-width",
+        "popup-height"
+      ]
+    },
+    "section-panel": {
+      "type": "section",
+      "title": "Panel Gösterimi ve Simge Ölçeği",
+      "keys": [
+        "display-mode",
+        "panel-icon-auto-scale",
+        "panel-icon-scale",
+        "animated-icons"
+      ]
+    },
+    "section-units": {
+      "type": "section",
+      "title": "Ölçüm Birimleri",
+      "keys": [
+        "temp-unit",
+        "wind-unit",
+        "daily-days"
+      ]
+    },
+    "section-metrics": {
+      "type": "section",
+      "title": "Açılır Menüde Gösterilecek Bölümler",
+      "keys": [
+        "show-feels-like",
+        "show-humidity",
+        "show-wind",
+        "show-pressure",
+        "show-air-quality",
+        "show-uv-index",
+        "show-sun-times",
+        "show-hourly",
+        "show-chart",
+        "show-daily",
+        "show-provider-breakdown"
+      ]
+    },
+    "section-celestial": {
+      "type": "section",
+      "title": "Gerçekçi Ay & Güneş Yörüngesi",
+      "keys": [
+        "show-celestial-arc",
+        "celestial-size"
+      ]
+    },
+    "section-weather-fx": {
+      "type": "section",
+      "title": "Hava Durumu Efektleri",
+      "keys": [
+        "show-realistic-clouds",
+        "glass-weather-effects",
+        "pause-on-fullscreen"
+      ]
+    },
+    "section-horizon": {
+      "type": "section",
+      "title": "Ufuk Silüeti",
+      "keys": [
+        "horizon-style",
+        "horizon-height",
+        "horizon-opacity"
+      ]
+    },
+    "section-system": {
+      "type": "section",
+      "title": "Bildirimler & Önbellek",
+      "keys": [
+        "enable-notifications",
+        "enable-offline-cache"
+      ]
+    }
+  },
+  "open-map-picker": {
+    "type": "button",
+    "description": "Haritadan Konum Seç (Sokak / Mahalle / Şehir)",
+    "callback": "openMapPicker",
+    "tooltip": "Etkileşimli OpenStreetMap haritasını açarak tıklamayla konum seçin."
+  },
+  "location-mode": {
+    "type": "combobox",
+    "default": "auto",
+    "description": "Konum belirleme modu",
+    "options": {
+      "Otomatik (ipwho.is → GeoJS → OSM)": "auto",
+      "Manuel / Haritadan Seçili": "manual"
+    }
+  },
+  "location-detail-level": {
+    "type": "combobox",
+    "default": "street",
+    "description": "Konum etiketi ayrıntı düzeyi",
+    "options": {
+      "Sokak + Mahalle": "street",
+      "Mahalle + İlçe": "neighborhood",
+      "Şehir": "city"
+    }
+  },
+  "city-name": {
+    "type": "entry",
+    "default": "İstanbul",
+    "description": "Seçili konum adı"
+  },
+  "latitude": {
+    "type": "spinbutton",
+    "default": 40.9869,
+    "min": -90,
+    "max": 90,
+    "step": 0.0001,
+    "description": "Enlem"
+  },
+  "longitude": {
+    "type": "spinbutton",
+    "default": 29.0268,
+    "min": -180,
+    "max": 180,
+    "step": 0.0001,
+    "description": "Boylam"
+  },
+  "favorites-list": {
+    "type": "entry",
+    "default": "İstanbul|40.9869|29.0268;Ankara|39.9208|32.8541;İzmir|38.4362|27.1422",
+    "description": "Favori konumlar (İsim|Enlem|Boylam;...)"
+  },
+  "weather-provider": {
+    "type": "combobox",
+    "default": "consensus",
+    "description": "Hava durumu veri kaynağı",
+    "options": {
+      "Çoklu Kaynak Ortalaması (Open-Meteo + MET Norway + wttr.in)": "consensus",
+      "Open-Meteo": "open-meteo",
+      "MET Norway (yr.no)": "met-no",
+      "wttr.in": "wttr"
+    }
+  },
+  "radar-provider": {
+    "type": "combobox",
+    "default": "windy",
+    "description": "Canlı radar bağlantısı",
+    "options": {
+      "Windy": "windy",
+      "RainViewer": "rainviewer"
+    }
+  },
+  "refresh-minutes": {
+    "type": "spinbutton",
+    "default": 10,
+    "min": 5,
+    "max": 120,
+    "step": 5,
+    "units": "dakika",
+    "description": "Otomatik yenileme aralığı"
+  },
+  "language-mode": {
+    "type": "combobox",
+    "default": "auto",
+    "description": "Dil / Language",
+    "options": {
+      "Sistem dili (Otomatik)": "auto",
+      "Türkçe": "tr",
+      "English": "en",
+      "Deutsch": "de",
+      "Français": "fr",
+      "Español": "es",
+      "Русский": "ru"
+    }
+  },
+  "glass-style": {
+    "type": "combobox",
+    "default": "frosted",
+    "description": "Cam teması",
+    "options": {
+      "Buzlu Cam (Frosted Glass)": "frosted",
+      "Koyu Cam": "tinted",
+      "Saydam": "clear"
+    }
+  },
+  "darkness": {
+    "type": "scale",
+    "default": 68,
+    "min": 10,
+    "max": 96,
+    "step": 2,
+    "description": "Dark sertlik (Koyuluk %)"
+  },
+  "popup-width": {
+    "type": "spinbutton",
+    "default": 390,
+    "min": 340,
+    "max": 540,
+    "step": 10,
+    "units": "px",
+    "description": "Açılır menü genişliği"
+  },
+  "popup-height": {
+    "type": "spinbutton",
+    "default": 580,
+    "min": 320,
+    "max": 860,
+    "step": 20,
+    "units": "px",
+    "description": "Açılır menü yüksekliği"
+  },
+  "display-mode": {
+    "type": "combobox",
+    "default": "icon-temp-condition",
+    "description": "Panel gösterim biçimi",
+    "options": {
+      "İkon + Sıcaklık + Yazılı Durum": "icon-temp-condition",
+      "Konum + İkon + Sıcaklık + Yazılı Durum": "city-icon-temp-condition",
+      "İkon + Sıcaklık": "icon-temp",
+      "Konum + İkon + Sıcaklık": "city-icon-temp",
+      "Sadece İkon": "icon-only",
+      "Sadece Sıcaklık": "temp-only"
+    }
+  },
+  "panel-icon-auto-scale": {
+    "type": "switch",
+    "default": true,
+    "description": "Panel yüksekliğine göre simgeyi otomatik ölçekle"
+  },
+  "panel-icon-scale": {
+    "type": "scale",
+    "default": 100,
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "description": "Manuel simge ölçeği (%)"
+  },
+  "animated-icons": {
+    "type": "switch",
+    "default": true,
+    "description": "Animasyonlu simge geçişleri"
+  },
+  "temp-unit": {
+    "type": "combobox",
+    "default": "C",
+    "description": "Sıcaklık birimi",
+    "options": {
+      "Celsius (°C)": "C",
+      "Fahrenheit (°F)": "F"
+    }
+  },
+  "wind-unit": {
+    "type": "combobox",
+    "default": "kmh",
+    "description": "Rüzgar birimi",
+    "options": {
+      "km/saat": "kmh",
+      "m/s": "ms",
+      "mph": "mph"
+    }
+  },
+  "daily-days": {
+    "type": "spinbutton",
+    "default": 5,
+    "min": 3,
+    "max": 7,
+    "step": 1,
+    "units": "gün",
+    "description": "Günlük tahmin sayısı"
+  },
+  "show-feels-like": {
+    "type": "switch",
+    "default": true,
+    "description": "Hissedilen sıcaklık"
+  },
+  "show-humidity": {
+    "type": "switch",
+    "default": true,
+    "description": "Nem oranı"
+  },
+  "show-wind": {
+    "type": "switch",
+    "default": true,
+    "description": "Rüzgar hızı ve yönü"
+  },
+  "show-pressure": {
+    "type": "switch",
+    "default": true,
+    "description": "Basınç"
+  },
+  "show-air-quality": {
+    "type": "switch",
+    "default": true,
+    "description": "Hava kalitesi (AQI / PM2.5)"
+  },
+  "show-uv-index": {
+    "type": "switch",
+    "default": true,
+    "description": "UV indeksi"
+  },
+  "show-sun-times": {
+    "type": "switch",
+    "default": true,
+    "description": "Gün doğumu ve batımı"
+  },
+  "show-hourly": {
+    "type": "switch",
+    "default": true,
+    "description": "Saatlik tahmin şeridi"
+  },
+  "show-chart": {
+    "type": "switch",
+    "default": true,
+    "description": "12 saatlik sıcaklık & yağış grafiği"
+  },
+  "show-daily": {
+    "type": "switch",
+    "default": true,
+    "description": "Günlük tahmin listesi"
+  },
+  "show-provider-breakdown": {
+    "type": "switch",
+    "default": true,
+    "description": "Sağlayıcı karşılaştırması"
+  },
+  "show-celestial-arc": {
+    "type": "switch",
+    "default": true,
+    "description": "Gün doğumu/batımına göre Güneş ve gerçek fotoğraf Ay yörüngesi"
+  },
+  "celestial-size": {
+    "type": "scale",
+    "default": 132,
+    "min": 64,
+    "max": 220,
+    "step": 4,
+    "description": "Masaüstü Güneş / Ay boyutu (px)"
+  },
+  "show-realistic-clouds": {
+    "type": "switch",
+    "default": true,
+    "description": "Hava durumuna göre gerçekçi bulut katmanları"
+  },
+  "glass-weather-effects": {
+    "type": "switch",
+    "default": true,
+    "description": "Yağmurda camda damla kayması / karda yapışıp erime"
+  },
+  "pause-on-fullscreen": {
+    "type": "switch",
+    "default": true,
+    "description": "Tam ekran uygulama açıkken animasyonları duraklat"
+  },
+  "horizon-style": {
+    "type": "combobox",
+    "default": "istanbul",
+    "description": "Ufuk silüeti seçimi",
+    "options": {
+      "Yok (Sade)": "none",
+      "İstanbul Boğazı": "istanbul",
+      "Dağ Zirveleri (Alpler)": "mountains",
+      "Çam Ormanı & Tepeler": "forest",
+      "Sahil & Deniz Feneri": "coastal",
+      "Çöl Kumulları & Mesa": "desert",
+      "Modern Şehir Ufku": "city",
+      "Kır & Rüzgar Türbinleri": "countryside"
+    }
+  },
+  "horizon-height": {
+    "type": "scale",
+    "default": 140,
+    "min": 60,
+    "max": 240,
+    "step": 10,
+    "description": "Ufuk silüeti yüksekliği (px)"
+  },
+  "horizon-opacity": {
+    "type": "scale",
+    "default": 85,
+    "min": 20,
+    "max": 100,
+    "step": 5,
+    "description": "Ufuk silüeti opaklığı (%)"
+  },
+  "enable-notifications": {
+    "type": "switch",
+    "default": true,
+    "description": "Şiddetli hava durumu bildirimleri"
+  },
+  "enable-offline-cache": {
+    "type": "switch",
+    "default": true,
+    "description": "Çevrimdışı önbellek (cache)"
+  }
+}
