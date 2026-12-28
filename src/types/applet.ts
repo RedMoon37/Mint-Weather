@@ -338,7 +338,7 @@ export const LANGUAGE_OPTIONS: { id: AppletLanguage; label: string }[] = [
 
 export const DEFAULT_CONFIG: AppletConfig = {
   name: 'Mint-Weather',
-  uuid: 'Mint-Weather',
+  uuid: 'Mint-Weather@RedMoon37',
   author: 'redmoon37',
   description:
     'Frosted glass tasarımlı, özel SVG ikonlu, çoklu ücretsiz sağlayıcılı, mahalle/sokak hassasiyetli ve mevsimsel efektli Linux Mint Cinnamon hava durumu applet’i.',

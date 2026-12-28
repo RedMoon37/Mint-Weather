@@ -39,7 +39,7 @@ function CommandBlock({ command }: { command: string }) {
 
 export function InstallGuide({ config, onDownloadZip }: InstallGuideProps) {
   const uuid =
-    config.uuid.trim().replace(/[^A-Za-z0-9@._-]/g, '-') || 'Mint-Weather';
+    config.uuid.trim().replace(/[^A-Za-z0-9@._-]/g, '-') || 'Mint-Weather@RedMoon37';
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-6">

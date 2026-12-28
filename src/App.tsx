@@ -35,7 +35,11 @@ function loadSavedConfig(): AppletConfig {
     const migratedName =
       !parsed.name || parsed.name === 'MintWeather' ? DEFAULT_CONFIG.name : parsed.name;
     const migratedUuid =
-      !parsed.uuid || parsed.uuid === 'mintweather@redmoon37' ? DEFAULT_CONFIG.uuid : parsed.uuid;
+      !parsed.uuid ||
+      parsed.uuid === 'mintweather@redmoon37' ||
+      parsed.uuid === 'Mint-Weather'
+        ? DEFAULT_CONFIG.uuid
+        : parsed.uuid;
     return {
       ...DEFAULT_CONFIG,
       ...parsed,

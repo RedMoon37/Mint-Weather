@@ -9,7 +9,7 @@ function sanitizeUuid(uuid: string): string {
   const cleaned = uuid
     .trim()
     .replace(/[^A-Za-z0-9@._-]/g, '-');
-  return cleaned || 'Mint-Weather';
+  return cleaned || 'Mint-Weather@RedMoon37';
 }
 
 function escapeJsString(str: string): string {
