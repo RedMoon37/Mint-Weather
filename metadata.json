@@ -1,5 +1,5 @@
 {
-  "name": "MintHava",
+  "name": "Mint-Weather",
   "description": "Linux Mint Cinnamon için özelleştirilebilir hava durumu applet tasarımcısı, canlı masaüstü önizleme aracı ve hazır kurulum paketi üreticisi.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
