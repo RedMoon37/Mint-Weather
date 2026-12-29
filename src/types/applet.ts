@@ -97,6 +97,9 @@ export interface AppletConfig {
   pauseOnFullscreen: boolean;
   enableNotifications: boolean;
   enableOfflineCache: boolean;
+  githubRepo: string;
+  githubBranch: string;
+  autoUpdateEnabled: boolean;
   tempUnit: TempUnit;
   windUnit: WindUnit;
   clockFormat: ClockFormat;
@@ -341,7 +344,7 @@ export const DEFAULT_CONFIG: AppletConfig = {
   uuid: 'Mint-Weather@RedMoon37',
   author: 'redmoon37',
   description:
-    'Frosted glass tasarımlı, özel SVG ikonlu, çoklu ücretsiz sağlayıcılı, mahalle/sokak hassasiyetli ve mevsimsel efektli Linux Mint Cinnamon hava durumu applet’i.',
+    'Frosted glass tasarımlı, gerçek fotoğraf Ay/Güneş ve bulutlu, 8 gerçekçi ufuk silüetli, camda yağmur/kar efektli ve GitHub otomatik güncellemeli Linux Mint Cinnamon hava durumu applet’i.',
   version: '3.0.0',
   language: 'auto',
   locationMode: 'auto',
@@ -371,6 +374,9 @@ export const DEFAULT_CONFIG: AppletConfig = {
   pauseOnFullscreen: true,
   enableNotifications: true,
   enableOfflineCache: true,
+  githubRepo: '',
+  githubBranch: 'main',
+  autoUpdateEnabled: true,
   tempUnit: 'C',
   windUnit: 'kmh',
   clockFormat: '24h',

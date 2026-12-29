@@ -1010,6 +1010,43 @@ export function ConfigSidebar({
                 })}
               </div>
             </div>
+
+            <div className="space-y-3 border-t border-[#262c34] pt-4">
+              <p className="text-xs font-semibold text-[#c5ccd4]">GitHub & Otomatik Güncelleme</p>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2 space-y-1">
+                  <label htmlFor="github-repo" className="block text-[11px] text-[#8e98a4]">
+                    Depo (kullanici/depo)
+                  </label>
+                  <input
+                    id="github-repo"
+                    type="text"
+                    value={config.githubRepo}
+                    onChange={(e) => onChange({ githubRepo: e.target.value })}
+                    placeholder="RedMoon37/Mint-Weather"
+                    className="w-full rounded-lg border border-[#2f3640] bg-[#13161a] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#5e6772] focus:border-[#78c94b] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="github-branch" className="block text-[11px] text-[#8e98a4]">
+                    Dal
+                  </label>
+                  <input
+                    id="github-branch"
+                    type="text"
+                    value={config.githubBranch}
+                    onChange={(e) => onChange({ githubBranch: e.target.value })}
+                    placeholder="main"
+                    className="w-full rounded-lg border border-[#2f3640] bg-[#13161a] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#5e6772] focus:border-[#78c94b] focus:outline-none"
+                  />
+                </div>
+              </div>
+              <ToggleRow
+                label="Otomatik güncelleme kontrolü (günde 1)"
+                checked={config.autoUpdateEnabled}
+                onChange={(v) => onChange({ autoUpdateEnabled: v })}
+              />
+            </div>
           </div>
         )}
       </div>

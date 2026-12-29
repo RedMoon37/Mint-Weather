@@ -1,9 +1,12 @@
 import JSZip from 'jszip';
+import cloudCumulusUrl from '../assets/images/cloud-cumulus.png';
+import cloudStormUrl from '../assets/images/cloud-storm.png';
 import moonPhotoUrl from '../assets/images/realistic_full_moon_1798485952290.jpg';
+import sunPhotoUrl from '../assets/images/sun.png';
 import type { AppletConfig, GeneratedFile } from '../types/applet';
 import { buildMapPickerPy } from './cinnamonMapPicker';
 import { BUNDLED_WEATHER_ICONS } from './customIcons';
-import { getBundledHorizonFiles } from './horizons';
+import { HORIZON_IMAGE_URLS } from './horizons';
 
 function sanitizeUuid(uuid: string): string {
   const cleaned = uuid
@@ -129,8 +132,14 @@ function buildSettingsSchemaJson(config: AppletConfig): string {
       },
       'section-system': {
         type: 'section',
-        title: 'Bildirimler & Önbellek',
-        keys: ['enable-notifications', 'enable-offline-cache'],
+        title: 'Bildirimler, Önbellek & GitHub Güncelleme',
+        keys: [
+          'enable-notifications',
+          'enable-offline-cache',
+          'github-repo',
+          'github-branch',
+          'auto-update-enabled',
+        ],
       },
     },
     'open-map-picker': {
@@ -387,6 +396,21 @@ function buildSettingsSchemaJson(config: AppletConfig): string {
       type: 'switch',
       default: config.enableOfflineCache,
       description: 'Çevrimdışı önbellek (cache)',
+    },
+    'github-repo': {
+      type: 'entry',
+      default: config.githubRepo,
+      description: 'GitHub deposu (ör: RedMoon37/Mint-Weather)',
+    },
+    'github-branch': {
+      type: 'entry',
+      default: config.githubBranch,
+      description: 'GitHub dalı (branch)',
+    },
+    'auto-update-enabled': {
+      type: 'switch',
+      default: config.autoUpdateEnabled,
+      description: 'Günde bir kez otomatik güncelleme kontrolü',
     },
   };
   return JSON.stringify(schema, null, 2);
@@ -759,6 +783,9 @@ class MintWeatherApplet extends Applet.Applet {
         this._celestialActor = null;
         this._horizonActor = null;
         this._moonPixbuf = null;
+        this._sunPixbuf = null;
+        this._cloudCumulusPixbuf = null;
+        this._cloudStormPixbuf = null;
         this._clouds = [];
         this._drops = [];
         this._lightningAlpha = 0;
@@ -767,6 +794,7 @@ class MintWeatherApplet extends Applet.Applet {
         this._fsSignalObj = null;
         this._isUpdatingLocation = false;
         this._lastFetchEpoch = 0;
+        this._lastUpdateCheckEpoch = Math.floor(Date.now() / 1000) - 86340;
         this._lastFetchFailed = false;
         this._weatherData = null;
         this._airQuality = null;
@@ -780,7 +808,7 @@ class MintWeatherApplet extends Applet.Applet {
         try {
             this._bindSettings();
             this._ensureDefaults();
-            this._loadMoonTexture();
+            this._loadTextures();
             this._buildPanelWidget();
             this._buildMenu(orientation);
 
@@ -824,6 +852,9 @@ class MintWeatherApplet extends Applet.Applet {
         if (!this.horizonStyle) this.horizonStyle = '${config.horizonStyle}';
         if (!this.horizonHeight || isNaN(this.horizonHeight)) this.horizonHeight = ${config.horizonHeight};
         if (!this.horizonOpacity || isNaN(this.horizonOpacity)) this.horizonOpacity = ${config.horizonOpacity};
+        if (typeof this.githubRepo !== 'string') this.githubRepo = '${escapeJsString(config.githubRepo)}';
+        if (!this.githubBranch) this.githubBranch = '${escapeJsString(config.githubBranch || 'main')}';
+        if (typeof this.autoUpdateEnabled !== 'boolean') this.autoUpdateEnabled = ${config.autoUpdateEnabled};
     }
 
     _bindSettings() {
@@ -859,6 +890,9 @@ class MintWeatherApplet extends Applet.Applet {
         bind('pause-on-fullscreen', 'pauseOnFullscreen', () => this._syncDesktopOverlay());
         bind('enable-notifications', 'enableNotifications');
         bind('enable-offline-cache', 'enableOfflineCache');
+        bind('github-repo', 'githubRepo');
+        bind('github-branch', 'githubBranch');
+        bind('auto-update-enabled', 'autoUpdateEnabled');
         bind('temp-unit', 'tempUnit');
         bind('wind-unit', 'windUnit');
         bind('show-air-quality', 'showAirQuality');
@@ -894,15 +928,22 @@ class MintWeatherApplet extends Applet.Applet {
         this._applyPanelIconSize();
     }
 
-    _loadMoonTexture() {
-        try {
-            const path = this.metadata.path + '/assets/moon.jpg';
-            if (GLib.file_test(path, GLib.FileTest.EXISTS)) {
-                this._moonPixbuf = GdkPixbuf.Pixbuf.new_from_file(path);
+    _loadTextures() {
+        const load = (rel) => {
+            try {
+                const path = this.metadata.path + '/' + rel;
+                if (GLib.file_test(path, GLib.FileTest.EXISTS)) {
+                    return GdkPixbuf.Pixbuf.new_from_file(path);
+                }
+            } catch (e) {
+                global.logError('[' + UUID + '] texture load ' + rel + ': ' + e);
             }
-        } catch (e) {
-            global.logError('[' + UUID + '] moon texture load: ' + e);
-        }
+            return null;
+        };
+        this._moonPixbuf = load('assets/moon.jpg');
+        this._sunPixbuf = load('assets/sun.png');
+        this._cloudCumulusPixbuf = load('assets/cloud-cumulus.png');
+        this._cloudStormPixbuf = load('assets/cloud-storm.png');
     }
 
     _createPhotorealisticMoonActor(size, moonInfo) {
@@ -1010,24 +1051,38 @@ class MintWeatherApplet extends Applet.Applet {
             try {
                 cr = a.get_context();
                 const [aw, ah] = a.get_surface_size();
-                const cx = aw / 2, cy = ah / 2, r = Math.min(aw, ah) * 0.22;
-                const halo = new imports.cairo.RadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.25);
+                const cx = aw / 2, cy = ah / 2;
+                const haloR = Math.min(aw, ah) * 0.50;
+                const halo = new imports.cairo.RadialGradient(cx, cy, haloR * 0.25, cx, cy, haloR);
                 if (isWarm) {
-                    halo.addColorStopRGBA(0, 1, 0.94, 0.78, 0.95);
-                    halo.addColorStopRGBA(0.45, 0.98, 0.57, 0.24, 0.42);
-                    halo.addColorStopRGBA(1, 0.90, 0.32, 0.08, 0);
+                    halo.addColorStopRGBA(0, 1, 0.72, 0.30, 0.48);
+                    halo.addColorStopRGBA(0.55, 0.98, 0.48, 0.16, 0.20);
+                    halo.addColorStopRGBA(1, 0.90, 0.30, 0.08, 0);
                 } else {
-                    halo.addColorStopRGBA(0, 1, 0.99, 0.92, 0.95);
-                    halo.addColorStopRGBA(0.42, 0.99, 0.84, 0.35, 0.42);
+                    halo.addColorStopRGBA(0, 1, 0.92, 0.56, 0.44);
+                    halo.addColorStopRGBA(0.52, 0.99, 0.78, 0.28, 0.18);
                     halo.addColorStopRGBA(1, 0.96, 0.65, 0.14, 0);
                 }
                 cr.setSource(halo);
-                cr.arc(cx, cy, r * 2.25, 0, Math.PI * 2);
+                cr.arc(cx, cy, haloR, 0, Math.PI * 2);
                 cr.fill();
 
-                cr.setSourceRGBA(1, isWarm ? 0.93 : 0.98, isWarm ? 0.76 : 0.88, 0.98);
-                cr.arc(cx, cy, r, 0, Math.PI * 2);
-                cr.fill();
+                if (this._sunPixbuf) {
+                    const pw = this._sunPixbuf.get_width();
+                    const ph = this._sunPixbuf.get_height();
+                    const target = Math.min(aw, ah) * 0.96;
+                    const scale = target / Math.max(pw, ph);
+                    cr.save();
+                    cr.translate(cx, cy);
+                    cr.scale(scale, scale);
+                    Gdk.cairo_set_source_pixbuf(cr, this._sunPixbuf, -pw / 2, -ph / 2);
+                    cr.paint();
+                    cr.restore();
+                } else {
+                    cr.setSourceRGBA(1, isWarm ? 0.90 : 0.98, isWarm ? 0.68 : 0.86, 0.98);
+                    cr.arc(cx, cy, Math.min(aw, ah) * 0.24, 0, Math.PI * 2);
+                    cr.fill();
+                }
             } catch (_e) {} finally {
                 if (cr && typeof cr.$dispose === 'function') cr.$dispose();
             }
@@ -1106,19 +1161,67 @@ class MintWeatherApplet extends Applet.Applet {
         this._renderPopup();
     }
 
-    _updateFromGitHub() {
+    _updateFromGitHub(manual = true) {
         try {
-            Main.notify('Mint-Weather', 'Güncellemeler kontrol ediliyor...');
+            if (manual) Main.notify('Mint-Weather', 'Güncellemeler kontrol ediliyor...');
             const appletDir = GLib.get_home_dir() + '/.local/share/cinnamon/applets/' + UUID;
-            const cmd =
-                "sh -c 'cd \\"$1\\" && git pull && dbus-send --session --dest=org.Cinnamon --type=method_call /org/Cinnamon org.Cinnamon.ReloadXlet \\"string:$2\\" string:APPLET' _ " +
-                GLib.shell_quote(appletDir) +
-                ' ' +
-                GLib.shell_quote(UUID);
-            GLib.spawn_command_line_async(cmd);
+            const hasGit = GLib.file_test(appletDir + '/.git', GLib.FileTest.IS_DIR);
+            if (hasGit) {
+                const proc = Gio.Subprocess.new(
+                    ['git', '-C', appletDir, 'pull', '--ff-only'],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE
+                );
+                proc.communicate_utf8_async(null, null, (p, res) => {
+                    try {
+                        const [_ok, stdout, stderr] = p.communicate_utf8_finish(res);
+                        const ok = p.get_successful();
+                        const out = (stdout || '').trim();
+                        if (!ok) {
+                            if (manual) Main.notify('Mint-Weather', 'Güncelleme hatası: ' + ((stderr || out).slice(0, 120) || 'git pull başarısız'));
+                            return;
+                        }
+                        if (/already up[- ]to[- ]date|zaten güncel/i.test(out)) {
+                            if (manual) Main.notify('Mint-Weather', 'Uygulamacık zaten güncel.');
+                            return;
+                        }
+                        Main.notify('Mint-Weather', 'Yeni sürüm indirildi, yeniden yükleniyor...');
+                        const reloadCmd =
+                            "sh -c 'dbus-send --session --dest=org.Cinnamon --type=method_call /org/Cinnamon org.Cinnamon.ReloadXlet \\"string:$1\\" string:APPLET' _ " +
+                            GLib.shell_quote(UUID);
+                        GLib.spawn_command_line_async(reloadCmd);
+                    } catch (e2) {
+                        global.logError('[' + UUID + '] github update finish: ' + e2);
+                    }
+                });
+                return;
+            }
+
+            const repo = (this.githubRepo || '').trim().replace(/^https?:\\/\\/github\\.com\\//i, '').replace(/\\.git$/i, '').replace(/\\/+$/, '');
+            const branch = (this.githubBranch || 'main').trim() || 'main';
+            if (repo && repo.includes('/')) {
+                const metaUrl = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/metadata.json';
+                this._httpGetJson(metaUrl, (err, remote) => {
+                    if (err || !remote || !remote.version) {
+                        if (manual) Main.notify('Mint-Weather', 'GitHub sürüm bilgisi alınamadı.');
+                        return;
+                    }
+                    const curVer = String(this.metadata.version || '0');
+                    const remVer = String(remote.version);
+                    if (remVer !== curVer) {
+                        Main.notify('Mint-Weather', 'Yeni sürüm mevcut: v' + remVer + ' (mevcut: v' + curVer + '). GitHub’dan güncelleyebilirsiniz.');
+                    } else if (manual) {
+                        Main.notify('Mint-Weather', 'Uygulamacık zaten güncel (v' + curVer + ').');
+                    }
+                });
+                return;
+            }
+
+            if (manual) {
+                Main.notify('Mint-Weather', 'Otomatik güncelleme için applet klasörünü GitHub’dan klonlayın veya Yapılandır bölümüne depo adını girin.');
+            }
         } catch (e) {
             global.logError('[' + UUID + '] github update: ' + e);
-            try { Main.notify('Mint-Weather', 'Güncelleme başlatılamadı: ' + e); } catch (_e) {}
+            if (manual) { try { Main.notify('Mint-Weather', 'Güncelleme başlatılamadı: ' + e); } catch (_e) {} }
         }
     }
 
@@ -1240,6 +1343,10 @@ class MintWeatherApplet extends Applet.Applet {
                 const nowSec = Math.floor(Date.now() / 1000);
                 if (nowSec - this._lastFetchEpoch >= refreshSec) this._fetchAll();
                 else this._updateCelestialPosition();
+                if (this.autoUpdateEnabled && nowSec - this._lastUpdateCheckEpoch >= 86400) {
+                    this._lastUpdateCheckEpoch = nowSec;
+                    this._updateFromGitHub(false);
+                }
             } catch (e) { global.logError('[' + UUID + '] timer: ' + e); }
             return GLib.SOURCE_CONTINUE;
         });
@@ -1534,22 +1641,18 @@ class MintWeatherApplet extends Applet.Applet {
         this._celestialActor.set_position(monitor.width * (0.10 + cs.prog * 0.80) - size / 2, monitor.height * (0.60 - cs.alt * 0.46) - size / 2);
     }
 
-    _drawCloud(cr, cx, cy, scale, top, bot, alpha) {
-        const puffs = [[-64,12,48,26],[-24,-6,56,34],[26,-2,52,32],[68,14,44,24],[0,18,88,24]];
-        for (let i = 0; i < puffs.length; i++) {
-            const [ox, oy, rx, ry] = puffs[i];
-            cr.save();
-            cr.translate(cx + ox * scale, cy + oy * scale);
-            cr.scale(rx * scale, ry * scale);
-            const g = new imports.cairo.RadialGradient(-0.1, -0.3, 0.1, 0, 0, 1.0);
-            g.addColorStopRGBA(0, top[0], top[1], top[2], alpha * 0.9);
-            g.addColorStopRGBA(0.68, bot[0], bot[1], bot[2], alpha * 0.65);
-            g.addColorStopRGBA(1, bot[0], bot[1], bot[2], 0);
-            cr.setSource(g);
-            cr.arc(0, 0, 1.0, 0, Math.PI * 2);
-            cr.fill();
-            cr.restore();
-        }
+    _drawCloud(cr, c) {
+        const pb = c.storm ? this._cloudStormPixbuf : this._cloudCumulusPixbuf;
+        if (!pb) return;
+        const pw = pb.get_width();
+        const ph = pb.get_height();
+        const scale = c.width / Math.max(1, pw);
+        cr.save();
+        cr.translate(c.x + c.width / 2, c.y);
+        cr.scale(c.flip ? -scale : scale, scale);
+        Gdk.cairo_set_source_pixbuf(cr, pb, -pw / 2, 0);
+        cr.paintWithAlpha(c.alpha);
+        cr.restore();
     }
 
     _drawSnowflake(cr, x, y, r, rot, alpha) {
@@ -1627,9 +1730,11 @@ class MintWeatherApplet extends Applet.Applet {
                 this._celestialActor = actor;
             }
 
-            // 2) Ufuk silüeti (seçilebilir)
+            // 2) Gerçekçi panoramik ufuk silüeti (transparent PNG)
             if (hasHorizon) {
-                const hPath = this.metadata.path + '/horizons/' + this.horizonStyle + '.svg';
+                const hPathPng = this.metadata.path + '/horizons/' + this.horizonStyle + '.png';
+                const hPathSvg = this.metadata.path + '/horizons/' + this.horizonStyle + '.svg';
+                const hPath = GLib.file_test(hPathPng, GLib.FileTest.EXISTS) ? hPathPng : hPathSvg;
                 if (GLib.file_test(hPath, GLib.FileTest.EXISTS)) {
                     const hh = Math.max(60, Math.min(240, Number(this.horizonHeight) || 140));
                     const op = Math.max(0.2, Math.min(1.0, (Number(this.horizonOpacity) || 85) / 100));
@@ -1666,14 +1771,17 @@ class MintWeatherApplet extends Applet.Applet {
             if (this.showRealisticClouds || rainOn || snowOn) {
                 this._clouds = [];
                 if (this.showRealisticClouds) {
-                    const nClouds = (code === 0 || code === 1) ? 2 : (code === 2 ? 4 : 6);
+                    const nClouds = (code === 0 || code === 1) ? 1 : (code === 2 ? 3 : 5);
                     for (let i = 0; i < nClouds; i++) {
+                        const useStorm = stormOn || ((isRainCode(code) || code === 3) && i % 2 === 0);
                         this._clouds.push({
-                            x: (i / nClouds) * (monitor.width + 320) - 160,
-                            y: code === 45 ? monitor.height * (0.50 + (i % 3) * 0.12) : monitor.height * (0.14 + (i % 3) * 0.09),
-                            scale: code === 45 ? 2.8 : (1.2 + (i % 3) * 0.42),
-                            speed: stormOn ? 1.8 : 0.7 + (i % 3) * 0.25,
-                            alpha: code === 45 ? 0.34 : (code <= 1 ? 0.28 : 0.65)
+                            x: (i / nClouds) * (monitor.width + 520) - 260,
+                            y: code === 45 ? monitor.height * (0.42 + (i % 3) * 0.12) : monitor.height * (0.02 + (i % 3) * 0.08),
+                            width: code === 45 ? monitor.width * 0.65 : 460 + (i % 3) * 140,
+                            speed: stormOn ? 1.8 : 0.6 + (i % 3) * 0.25,
+                            alpha: code === 45 ? 0.34 : (code <= 1 ? 0.34 : stormOn ? 0.88 : 0.72),
+                            flip: i % 2 === 1,
+                            storm: useStorm
                         });
                     }
                 }
@@ -1695,17 +1803,13 @@ class MintWeatherApplet extends Applet.Applet {
                     let cr = null;
                     try {
                         cr = a.get_context();
-                        const top = stormOn ? [0.28, 0.32, 0.38] : cs.isWarm ? [1, 0.82, 0.64] : cs.isDay ? [0.95, 0.97, 1.0] : [0.58, 0.68, 0.82];
-                        const bot = stormOn ? [0.10, 0.13, 0.18] : cs.isWarm ? [0.55, 0.32, 0.42] : cs.isDay ? [0.52, 0.62, 0.74] : [0.16, 0.22, 0.32];
-
                         if (stormOn && this._lightningAlpha > 0.01) {
                             cr.setSourceRGBA(0.86, 0.92, 1.0, this._lightningAlpha);
                             cr.rectangle(0, 0, monitor.width, monitor.height);
                             cr.fill();
                         }
                         for (let i = 0; i < this._clouds.length; i++) {
-                            const c = this._clouds[i];
-                            this._drawCloud(cr, c.x, c.y, c.scale, top, bot, c.alpha);
+                            this._drawCloud(cr, this._clouds[i]);
                         }
                         for (let i = 0; i < this._drops.length; i++) {
                             const d = this._drops[i];
@@ -1733,7 +1837,7 @@ class MintWeatherApplet extends Applet.Applet {
                         }
                         for (let i = 0; i < this._clouds.length; i++) {
                             this._clouds[i].x += this._clouds[i].speed;
-                            if (this._clouds[i].x > monitor.width + 260) this._clouds[i].x = -260;
+                            if (this._clouds[i].x > monitor.width + this._clouds[i].width * 0.7) this._clouds[i].x = -this._clouds[i].width;
                         }
                         for (let i = 0; i < this._drops.length; i++) {
                             const d = this._drops[i];
@@ -2111,8 +2215,8 @@ chmod +x "$TARGET_DIR/map-picker.py"
 if compgen -G "$SCRIPT_DIR/icons/*.svg" > /dev/null; then
   cp "$SCRIPT_DIR/icons/"*.svg "$TARGET_DIR/icons/"
 fi
-if compgen -G "$SCRIPT_DIR/horizons/*.svg" > /dev/null; then
-  cp "$SCRIPT_DIR/horizons/"*.svg "$TARGET_DIR/horizons/"
+if compgen -G "$SCRIPT_DIR/horizons/*" > /dev/null; then
+  cp "$SCRIPT_DIR/horizons/"* "$TARGET_DIR/horizons/"
 fi
 if compgen -G "$SCRIPT_DIR/assets/*" > /dev/null; then
   cp "$SCRIPT_DIR/assets/"* "$TARGET_DIR/assets/"
@@ -2139,15 +2243,23 @@ echo "  3) Sorun olursa hata kaydı: grep -i $APPLET_UUID ~/.xsession-errors | t
 
 function buildReadmeMd(config: AppletConfig): string {
   const uuid = sanitizeUuid(config.uuid);
+  const repo = config.githubRepo.trim() || 'RedMoon37/Mint-Weather';
+  const branch = config.githubBranch.trim() || 'main';
   return `# ${config.name}
 
-Linux Mint Cinnamon 6.8+ için **frosted glass** tasarımlı, sistem yazı tipine uyumlu, gerçek fotoğraf Ay fazlı, camda yağmur/kar efektli, gerçekçi bulutlu ve **8 farklı ufuk silüeti** seçenekli hava durumu applet’i.
+Linux Mint Cinnamon 6.8+ için **frosted glass** tasarımlı, sistem yazı tipine uyumlu, gerçek fotoğraf Ay/Güneş ve bulutlu, camda yağmur/kar efektli ve **8 gerçekçi ufuk silüeti** seçenekli hava durumu applet’i.
 
 - **UUID:** \`${uuid}\`
-- **Gerçek Fotoğraf Ay:** \`assets/moon.jpg\` (Cairo + GdkPixbuf terminatör maskesi)
-- **Ufuk Silüetleri:** \`horizons/*.svg\` (İstanbul, Dağ Zirveleri, Çam Ormanı, Sahil & Fener, Çöl, Modern Şehir, Kır & Türbin)
-- **Hava Efektleri:** Gerçekçi bulutlar, yağmurda camda kayan su damlaları, karda yapışıp eriyen kar taneleri
-- **Ölçekleme:** Panel yüksekliğine göre otomatik + manuel (%) simge ölçeği, ayarlanabilir açılır menü genişliği ve yüksekliği
+- **Gerçek Fotoğraf Gökyüzü:** \`assets/moon.jpg\`, \`assets/sun.png\`, \`assets/cloud-cumulus.png\`, \`assets/cloud-storm.png\`
+- **Ufuk Silüetleri:** \`horizons/*.png\` (İstanbul Boğazı, Dağ Zirveleri, Çam Ormanı, Sahil & Fener, Çöl, Modern Şehir, Kır & Türbin)
+- **Otomatik Güncelleme:** Açılır menüdeki **GitHub'dan Güncelle** düğmesi \`git pull\` + D-Bus \`ReloadXlet\` çalıştırır; ayrıca günde bir otomatik kontrol yapar.
+
+## GitHub ile Kurulum
+
+\`\`\`bash
+git clone -b ${branch} https://github.com/${repo}.git ~/.local/share/cinnamon/applets/${uuid}
+chmod +x ~/.local/share/cinnamon/applets/${uuid}/map-picker.py
+\`\`\`
 `;
 }
 
@@ -2221,24 +2333,16 @@ export function generateAppletFiles(config: AppletConfig): GeneratedFile[] {
     content: icon.svg,
   }));
 
-  const horizonFiles: GeneratedFile[] = getBundledHorizonFiles().map((h) => ({
-    filename: h.filename,
-    language: 'svg',
-    description: h.description,
-    content: h.content,
-  }));
-
   return [
     { filename: 'metadata.json', language: 'json', description: 'Mint-Weather kimlik ve sürüm bilgileri', content: buildMetadataJson(config) },
     { filename: 'applet.js', language: 'javascript', description: 'Cinnamon 6.8+ tam özellikli applet kodu', content: buildAppletJs(config) },
     { filename: 'settings-schema.json', language: 'json', description: '4 sekmeli yerel Cinnamon ayar şeması', content: buildSettingsSchemaJson(config) },
     { filename: 'map-picker.py', language: 'python', description: 'GTK3 + WebKit2 etkileşimli harita seçici', content: buildMapPickerPy() },
     { filename: 'stylesheet.css', language: 'css', description: 'Sistem yazı tipine uyumlu frosted glass stilleri', content: buildStylesheetCss(config) },
-    { filename: 'install.sh', language: 'bash', description: 'Ay fotoğrafı, ufuk silüetleri ve ikonları kuran betik', content: buildInstallScript(config) },
-    { filename: 'README.md', language: 'markdown', description: 'Kurulum ve özellik özeti', content: buildReadmeMd(config) },
+    { filename: 'install.sh', language: 'bash', description: 'Gökyüzü, ufuk silüetleri ve ikonları kuran betik', content: buildInstallScript(config) },
+    { filename: 'README.md', language: 'markdown', description: 'Kurulum ve GitHub güncelleme özeti', content: buildReadmeMd(config) },
     ...poFiles,
     ...iconFiles,
-    ...horizonFiles,
   ];
 }
 
@@ -2257,16 +2361,31 @@ export async function downloadAppletZip(config: AppletConfig): Promise<void> {
     }
   }
 
-  // Gerçek teleskop Ay fotoğrafını ZIP paketine ekle
-  try {
-    const res = await fetch(moonPhotoUrl);
-    if (res.ok) {
-      const moonBuf = await res.arrayBuffer();
-      folder.file('assets/moon.jpg', moonBuf);
-    }
-  } catch {
-    // Tarayıcı ortamı dışında veya ağ hatasında sessizce geç
-  }
+  // Gerçek fotoğraf gökyüzü varlıklarını ve ufuk silüetlerini ZIP paketine ekle
+  const binaryAssets: { path: string; url: string }[] = [
+    { path: 'assets/moon.jpg', url: moonPhotoUrl },
+    { path: 'assets/sun.png', url: sunPhotoUrl },
+    { path: 'assets/cloud-cumulus.png', url: cloudCumulusUrl },
+    { path: 'assets/cloud-storm.png', url: cloudStormUrl },
+    ...Object.entries(HORIZON_IMAGE_URLS).map(([id, url]) => ({
+      path: `horizons/${id}.png`,
+      url,
+    })),
+  ];
+
+  await Promise.all(
+    binaryAssets.map(async (asset) => {
+      try {
+        const res = await fetch(asset.url);
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          folder.file(asset.path, buf);
+        }
+      } catch {
+        // Tarayıcı ortamı dışında veya ağ hatasında sessizce geç
+      }
+    })
+  );
 
   const blob = await zip.generateAsync({ type: 'blob', platform: 'UNIX' });
   const url = URL.createObjectURL(blob);

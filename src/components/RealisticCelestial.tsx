@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import moonPhoto from '../assets/images/realistic_full_moon_1798485952290.jpg';
+import sunPhoto from '../assets/images/sun.png';
 import type { CelestialArcState, MoonPhaseInfo } from '../utils/astronomy';
 
 export const REALISTIC_MOON_IMAGE_URL = moonPhoto;
@@ -137,6 +138,8 @@ export function RealisticMoon({
   );
 }
 
+export const REALISTIC_SUN_IMAGE_URL = sunPhoto;
+
 interface RealisticSunProps {
   horizonFactor: number;
   size?: number;
@@ -145,49 +148,41 @@ interface RealisticSunProps {
 
 export function RealisticSun({
   horizonFactor,
-  size = 96,
+  size = 116,
   animated = true,
 }: RealisticSunProps) {
-  const uid = useId().replace(/:/g, '');
-  const coreId = `sun-core-${uid}`;
-  const coronaId = `sun-cor-${uid}`;
-
-  const innerColor = horizonFactor > 0.45 ? '#fff1cc' : '#fffdf2';
-  const midColor = horizonFactor > 0.45 ? '#fb923c' : '#fcd34d';
-  const outerColor = horizonFactor > 0.45 ? '#c2410c' : '#f59e0b';
+  const glowColor =
+    horizonFactor > 0.45
+      ? 'rgba(255, 138, 42, 0.58)'
+      : 'rgba(255, 224, 128, 0.46)';
+  const filterCss =
+    horizonFactor > 0.45
+      ? 'saturate(1.38) hue-rotate(-14deg) brightness(1.06)'
+      : 'saturate(1.12) brightness(1.12)';
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 120 120"
-      className="overflow-visible shrink-0"
+    <div
+      className="relative flex items-center justify-center shrink-0"
+      style={{ width: size, height: size }}
       role="img"
       aria-label="Güneş"
     >
-      <defs>
-        <radialGradient id={coronaId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={innerColor} stopOpacity="0.92" />
-          <stop offset="30%" stopColor={midColor} stopOpacity="0.48" />
-          <stop offset="68%" stopColor={outerColor} stopOpacity="0.16" />
-          <stop offset="100%" stopColor={outerColor} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={coreId} cx="42%" cy="38%" r="60%">
-          <stop offset="0%" stopColor={innerColor} />
-          <stop offset="62%" stopColor={midColor} />
-          <stop offset="100%" stopColor={outerColor} />
-        </radialGradient>
-      </defs>
-
-      <circle
-        cx="60"
-        cy="60"
-        r="58"
-        fill={`url(#${coronaId})`}
-        className={animated ? 'mw-pulse-glow' : ''}
+      <div
+        className={`pointer-events-none absolute inset-[-18%] rounded-full ${
+          animated ? 'mw-pulse-glow' : ''
+        }`}
+        style={{
+          background: `radial-gradient(circle, ${glowColor} 0%, rgba(255,190,90,0.16) 44%, rgba(255,160,60,0) 72%)`,
+        }}
       />
-      <circle cx="60" cy="60" r="21" fill={`url(#${coreId})`} />
-    </svg>
+      <img
+        src={sunPhoto}
+        alt=""
+        draggable={false}
+        className="relative h-full w-full select-none object-contain"
+        style={{ filter: filterCss }}
+      />
+    </div>
   );
 }
 
