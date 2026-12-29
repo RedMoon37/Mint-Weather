@@ -1,0 +1,65 @@
+{
+  "layout": {
+    "type": "layout",
+    "pages": ["page-general"],
+    "page-general": {
+      "type": "page",
+      "title": "Genel",
+      "sections": ["section-location", "section-display"]
+    },
+    "section-location": {
+      "type": "section",
+      "title": "Konum",
+      "keys": ["auto-location", "city-name", "latitude", "longitude"]
+    },
+    "section-display": {
+      "type": "section",
+      "title": "Görünüm ve Yenileme",
+      "keys": ["temperature-unit", "refresh-interval"]
+    }
+  },
+  "auto-location": {
+    "type": "switch",
+    "default": true,
+    "description": "Otomatik konum algıla (IP adresinden)"
+  },
+  "city-name": {
+    "type": "entry",
+    "default": "",
+    "description": "Şehir adı",
+    "tooltip": "Örn: İstanbul, Ankara, İzmir. Koordinat boş bırakılırsa şehir adından otomatik bulunur.",
+    "dependency": "!auto-location"
+  },
+  "latitude": {
+    "type": "entry",
+    "default": "",
+    "description": "Enlem (isteğe bağlı)",
+    "tooltip": "Örn: 41.0082. Şehir adı yerine doğrudan koordinat kullanmak için girin.",
+    "dependency": "!auto-location"
+  },
+  "longitude": {
+    "type": "entry",
+    "default": "",
+    "description": "Boylam (isteğe bağlı)",
+    "tooltip": "Örn: 28.9784. Şehir adı yerine doğrudan koordinat kullanmak için girin.",
+    "dependency": "!auto-location"
+  },
+  "temperature-unit": {
+    "type": "combobox",
+    "default": "celsius",
+    "description": "Sıcaklık birimi",
+    "options": {
+      "Santigrat (°C)": "celsius",
+      "Fahrenhayt (°F)": "fahrenheit"
+    }
+  },
+  "refresh-interval": {
+    "type": "spinbutton",
+    "default": 30,
+    "min": 5,
+    "max": 180,
+    "step": 5,
+    "units": "dakika",
+    "description": "Yenileme süresi"
+  }
+}

@@ -6,6 +6,7 @@ try {
 
 const Applet = imports.ui.applet;
 const PopupMenu = imports.ui.popupMenu;
+const Settings = imports.ui.settings;
 const Main = imports.ui.main;
 const St = imports.gi.St;
 const GLib = imports.gi.GLib;
@@ -14,7 +15,7 @@ const Pango = imports.gi.Pango;
 const Clutter = imports.gi.Clutter;
 
 const UUID = 'Mint-Weather@RedMoon37';
-const REFRESH_INTERVAL_SECONDS = 1800; // 30 dakika
+const DEFAULT_REFRESH_MINUTES = 30;
 const RETRY_INTERVAL_SECONDS = 120;    // Hata durumunda 2 dakika
 
 const WMO_WEATHER_CODES = {
@@ -107,11 +108,27 @@ class MintWeatherApplet extends Applet.TextIconApplet {
         this._destroyed = false;
         this._refreshTimerId = 0;
         this._initTimerId = 0;
+        this._settingsTimerId = 0;
         this._isLoading = false;
         this._location = null;
         this._weather = null;
         this._lastError = null;
         this._lastUpdated = null;
+
+        this.autoLocation = true;
+        this.cityName = '';
+        this.latitudeStr = '';
+        this.longitudeStr = '';
+        this.temperatureUnit = 'celsius';
+        this.refreshIntervalMinutes = DEFAULT_REFRESH_MINUTES;
+
+        this.settings = new Settings.AppletSettings(this, (metadata && metadata.uuid) ? metadata.uuid : UUID, instanceId);
+        this.settings.bind('auto-location', 'autoLocation', () => this._onLocationSettingsChanged());
+        this.settings.bind('city-name', 'cityName', () => this._onLocationSettingsChanged());
+        this.settings.bind('latitude', 'latitudeStr', () => this._onLocationSettingsChanged());
+        this.settings.bind('longitude', 'longitudeStr', () => this._onLocationSettingsChanged());
+        this.settings.bind('temperature-unit', 'temperatureUnit', () => this._onUnitChanged());
+        this.settings.bind('refresh-interval', 'refreshIntervalMinutes', () => this._onIntervalChanged());
 
         if (typeof this.setAllowedLayout === 'function' && Applet.AllowedLayout) {
             this.setAllowedLayout(Applet.AllowedLayout.BOTH);
@@ -122,7 +139,7 @@ class MintWeatherApplet extends Applet.TextIconApplet {
         this._textDecoder = new TextDecoder('utf-8');
 
         this.set_applet_icon_symbolic_name('weather-few-clouds-symbolic');
-        this.set_applet_label('--°C');
+        this.set_applet_label('--' + this._getUnitSymbol());
         this.set_applet_tooltip('Mint-Weather: Hava durumu yükleniyor...');
 
         this.menuManager = new PopupMenu.PopupMenuManager(this);
@@ -131,6 +148,67 @@ class MintWeatherApplet extends Applet.TextIconApplet {
 
         this._buildMenu();
         this._scheduleInitialFetch();
+    }
+
+    _getUnitSymbol() {
+        return this.temperatureUnit === 'fahrenheit' ? '°F' : '°C';
+    }
+
+    _convertTemp(celsiusValue) {
+        if (this.temperatureUnit === 'fahrenheit') {
+            return Math.round(celsiusValue * 9 / 5 + 32);
+        }
+        return Math.round(celsiusValue);
+    }
+
+    _getRefreshSeconds() {
+        const mins = Number(this.refreshIntervalMinutes);
+        if (!isFinite(mins) || mins < 5) return DEFAULT_REFRESH_MINUTES * 60;
+        return Math.min(180, Math.round(mins)) * 60;
+    }
+
+    _onLocationSettingsChanged() {
+        this._clearTimer('_settingsTimerId');
+        this._settingsTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 800, () => {
+            this._settingsTimerId = 0;
+            if (!this._destroyed) {
+                this._refreshWeather();
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _onUnitChanged() {
+        this._updatePanelDisplay();
+        this._renderMenuContent();
+    }
+
+    _onIntervalChanged() {
+        if (!this._destroyed && !this._isLoading) {
+            this._scheduleNextRefresh(this._getRefreshSeconds());
+        }
+    }
+
+    _updatePanelDisplay() {
+        if (!this._weather || !this._weather.current) {
+            this.set_applet_label('--' + this._getUnitSymbol());
+            return;
+        }
+        const current = this._weather.current;
+        const info = getWeatherInfo(current.weather_code, current.is_day === 1);
+        const unit = this._getUnitSymbol();
+        const temp = this._convertTemp(current.temperature_2m);
+        const feelsLike = this._convertTemp(current.apparent_temperature);
+        const cityName = this._location ? this._location.city : 'Mevcut Konum';
+
+        this.set_applet_icon_symbolic_name(info.icon);
+        this.set_applet_label(temp + unit);
+        this.set_applet_tooltip(
+            cityName + ': ' + temp + unit + ', ' + info.text
+            + '\nHissedilen: ' + feelsLike + unit
+            + ' | Nem: %' + Math.round(current.relative_humidity_2m)
+            + ' | Rüzgar: ' + Math.round(current.wind_speed_10m) + ' km/s'
+        );
     }
 
     _scheduleInitialFetch() {
@@ -222,8 +300,9 @@ class MintWeatherApplet extends Applet.TextIconApplet {
         const daily = this._weather.daily;
         const isDay = current.is_day === 1;
         const info = getWeatherInfo(current.weather_code, isDay);
-        const temp = Math.round(current.temperature_2m);
-        const feelsLike = Math.round(current.apparent_temperature);
+        const unit = this._getUnitSymbol();
+        const temp = this._convertTemp(current.temperature_2m);
+        const feelsLike = this._convertTemp(current.apparent_temperature);
         const cityLabel = this._location
             ? (this._location.country ? this._location.city + ', ' + this._location.country : this._location.city)
             : 'Mevcut Konum';
@@ -274,7 +353,7 @@ class MintWeatherApplet extends Applet.TextIconApplet {
             style: 'spacing: 2px;'
         });
         heroText.add_child(new St.Label({
-            text: temp + '°C',
+            text: temp + unit,
             style: 'font-size: 2.1em; font-weight: bold;'
         }));
         heroText.add_child(new St.Label({
@@ -282,7 +361,7 @@ class MintWeatherApplet extends Applet.TextIconApplet {
             style: 'font-size: 0.98em; opacity: 0.9;'
         }));
         heroText.add_child(new St.Label({
-            text: 'Hissedilen: ' + feelsLike + '°C',
+            text: 'Hissedilen: ' + feelsLike + unit,
             style: 'font-size: 0.86em; opacity: 0.72;'
         }));
         heroRow.add_child(heroText);
@@ -330,8 +409,8 @@ class MintWeatherApplet extends Applet.TextIconApplet {
             const count = Math.min(5, daily.time.length);
             for (let i = 0; i < count; i++) {
                 const dayInfo = getWeatherInfo(daily.weather_code[i], true);
-                const tMin = Math.round(daily.temperature_2m_min[i]);
-                const tMax = Math.round(daily.temperature_2m_max[i]);
+                const tMin = this._convertTemp(daily.temperature_2m_min[i]);
+                const tMax = this._convertTemp(daily.temperature_2m_max[i]);
                 const rainProb = (daily.precipitation_probability_max && daily.precipitation_probability_max[i] !== null)
                     ? daily.precipitation_probability_max[i]
                     : null;
@@ -441,7 +520,54 @@ class MintWeatherApplet extends Applet.TextIconApplet {
         }
     }
 
+    _parseCoordinate(value, minVal, maxVal) {
+        if (typeof value !== 'string') return NaN;
+        const normalized = value.trim().replace(',', '.');
+        if (!normalized) return NaN;
+        const num = Number(normalized);
+        if (!isFinite(num) || num < minVal || num > maxVal) return NaN;
+        return num;
+    }
+
     _fetchLocation(callback) {
+        if (!this.autoLocation) {
+            const lat = this._parseCoordinate(this.latitudeStr, -90, 90);
+            const lon = this._parseCoordinate(this.longitudeStr, -180, 180);
+            const city = (this.cityName || '').trim();
+
+            if (!isNaN(lat) && !isNaN(lon)) {
+                callback(null, {
+                    lat: lat,
+                    lon: lon,
+                    city: city || (lat.toFixed(2) + ', ' + lon.toFixed(2)),
+                    country: ''
+                });
+                return;
+            }
+
+            if (city) {
+                const geoUrl = 'https://geocoding-api.open-meteo.com/v1/search?name='
+                    + encodeURIComponent(city) + '&count=1&language=tr&format=json';
+                this._httpGetJson(geoUrl, (gErr, gData) => {
+                    if (!gErr && gData && Array.isArray(gData.results) && gData.results.length > 0) {
+                        const hit = gData.results[0];
+                        callback(null, {
+                            lat: hit.latitude,
+                            lon: hit.longitude,
+                            city: hit.name || city,
+                            country: hit.country || ''
+                        });
+                        return;
+                    }
+                    callback(new Error('"' + city + '" için konum bulunamadı.'), null);
+                });
+                return;
+            }
+
+            callback(new Error('Otomatik konum kapalı. Ayarlar penceresinden şehir adı veya koordinat girin.'), null);
+            return;
+        }
+
         this._httpGetJson('https://ipwho.is/', (err, data) => {
             if (!err && data && data.success !== false && typeof data.latitude === 'number' && typeof data.longitude === 'number') {
                 callback(null, {
@@ -480,7 +606,9 @@ class MintWeatherApplet extends Applet.TextIconApplet {
             if (this._destroyed) return;
             if (locErr || !loc) {
                 this._isLoading = false;
-                this._lastError = 'Konum bilgisi alınamadı. İnternet bağlantınızı kontrol edin.';
+                this._lastError = (locErr && locErr.message)
+                    ? locErr.message
+                    : 'Konum bilgisi alınamadı. İnternet bağlantınızı kontrol edin.';
                 this.set_applet_tooltip('Mint-Weather: Konum alınamadı');
                 this._renderMenuContent();
                 this._scheduleNextRefresh(RETRY_INTERVAL_SECONDS);
@@ -511,21 +639,9 @@ class MintWeatherApplet extends Applet.TextIconApplet {
                 this._lastError = null;
                 this._lastUpdated = formatNowTime();
 
-                const current = data.current;
-                const info = getWeatherInfo(current.weather_code, current.is_day === 1);
-                const temp = Math.round(current.temperature_2m);
-
-                this.set_applet_icon_symbolic_name(info.icon);
-                this.set_applet_label(temp + '°C');
-                this.set_applet_tooltip(
-                    loc.city + ': ' + temp + '°C, ' + info.text
-                    + '\nHissedilen: ' + Math.round(current.apparent_temperature) + '°C'
-                    + ' | Nem: %' + Math.round(current.relative_humidity_2m)
-                    + ' | Rüzgar: ' + Math.round(current.wind_speed_10m) + ' km/s'
-                );
-
+                this._updatePanelDisplay();
                 this._renderMenuContent();
-                this._scheduleNextRefresh(REFRESH_INTERVAL_SECONDS);
+                this._scheduleNextRefresh(this._getRefreshSeconds());
             });
         });
     }
@@ -559,6 +675,11 @@ class MintWeatherApplet extends Applet.TextIconApplet {
         this._destroyed = true;
         this._clearTimer('_initTimerId');
         this._clearTimer('_refreshTimerId');
+        this._clearTimer('_settingsTimerId');
+        if (this.settings && typeof this.settings.finalize === 'function') {
+            this.settings.finalize();
+            this.settings = null;
+        }
         if (this._httpSession && typeof this._httpSession.abort === 'function') {
             try {
                 this._httpSession.abort();
