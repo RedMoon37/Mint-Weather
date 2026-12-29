@@ -1,6 +1,6 @@
 {
+  "uuid": "Mint-Weather@RedMoon37",
   "name": "Mint-Weather",
-  "description": "Linux Mint Cinnamon için özelleştirilebilir hava durumu applet tasarımcısı, canlı masaüstü önizleme aracı ve hazır kurulum paketi üreticisi.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "description": "Hava durumu uygulamacığı",
+  "icon": "weather-clear"
 }
